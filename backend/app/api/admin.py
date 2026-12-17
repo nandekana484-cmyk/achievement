@@ -59,6 +59,7 @@ class AdminMeOut(BaseModel):
     idle_minutes: int  # 操作が無いとログインが切れるまでの分
     server_time: dt.datetime
     workday: dt.date  # サーバーの今の稼働日(8:15 より前なら前の日)。日報や CSV の日付の初期値に使う
+    control_sheet_import_enabled: bool  # 管理表の内容の Excel 取り込みを出すか(config.toml の [admin] control_sheet_import_enabled)
 
 
 def _me(op: Operator) -> AdminMeOut:
@@ -68,7 +69,8 @@ def _me(op: Operator) -> AdminMeOut:
     now = clock.now()
     return AdminMeOut(operator_id=op.id, worker_id=op.worker_id, name=op.name,
                       idle_minutes=get_config().admin.idle_minutes, server_time=now,
-                      workday=workday_of(now, get_config().schedule.day_start))
+                      workday=workday_of(now, get_config().schedule.day_start),
+                      control_sheet_import_enabled=get_config().admin.control_sheet_import_enabled)
 
 
 def _login_source(request: Request) -> str:

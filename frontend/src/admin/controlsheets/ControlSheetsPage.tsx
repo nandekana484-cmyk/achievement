@@ -1,10 +1,11 @@
 // 管理表の内容(K社製品ロット管理票のファイルNo.ごとの内容): 一覧(登録済みと、今の計画にあって未登録のファイルNo.)と、新しい登録(コピー元を選べる)。
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { components } from "../../api/schema";
-import { adminApi } from "../adminApi";
+import { adminApi, useAdminCall } from "../adminApi";
 import { ct } from "../messagesControlSheet";
 import { Feedback, useAdminList, useSave } from "../parts";
 import { ControlSheetEditor } from "./ControlSheetEditor";
+import { ImportPanel } from "./ImportPanel";
 
 type Summary = components["schemas"]["ControlSheetSummaryOut"];
 const time = (iso: string) => iso.slice(0, 16).replace("T", " ");
@@ -17,6 +18,11 @@ export function ControlSheetsPage() {
   const [fileNo, setFileNo] = useState("");
   const [source, setSource] = useState("");
   const [localError, setLocalError] = useState<string | null>(null);
+  const call = useAdminCall();
+  const [importEnabled, setImportEnabled] = useState(false); // Excel 取り込みは、config.toml の [admin] control_sheet_import_enabled が true のときだけ出す
+  useEffect(() => {
+    void call(() => adminApi.GET("/api/admin/me")).then((r) => r.ok && setImportEnabled(r.data.control_sheet_import_enabled));
+  }, [call]);
 
   if (editing) return <ControlSheetEditor fileNo={editing} onBack={() => setEditing(null)} onSaved={reload} />;
 
@@ -34,6 +40,7 @@ export function ControlSheetsPage() {
       <h1>{ct("cs.title")}</h1>
       <p className="admin-note">{ct("cs.note")}</p>
       <Feedback message={message} error={error ?? localError} />
+      {importEnabled && <ImportPanel onApplied={reload} />}
       <form className="admin-add" aria-label={ct("cs.newTitle")} onSubmit={(e) => { e.preventDefault(); void create(); }}>
         <h2>{ct("cs.newTitle")}</h2>
         <input aria-label={ct("cs.fileNo")} placeholder={ct("cs.fileNo")} value={fileNo} maxLength={20} onChange={(e) => setFileNo(e.target.value)} />

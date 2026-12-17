@@ -10,6 +10,8 @@ port = 8000
 # expose_docs = true
 # リクエスト本文の上限(MB)。超えたら 413
 max_body_mb = 5
+# 管理画面「管理表の内容」の Excel 取り込みだけ、本文の上限を広げる(MB。既定 50)
+# control_sheet_import_max_mb = 50
 
 [paths]
 database = "data/genba.db"
@@ -41,6 +43,8 @@ lockout_minutes = 5
 # 同じ接続元(IPアドレス)から、作業者IDを問わず ip_lockout_failures 回続けて間違えたら、その接続元は ip_lockout_minutes 分ログインできない
 ip_lockout_failures = 20
 ip_lockout_minutes = 5
+# 管理画面「管理表の内容」の Excel 取り込み(AD-28)を使うか。既定 false(画面に出さず、APIは 404)。今後検討する機能で、作ったものは残してある
+# control_sheet_import_enabled = true
 
 [reports]
 # 管理画面から出す区間の CSV の、期間の上限(日数)

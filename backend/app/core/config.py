@@ -35,6 +35,7 @@ class ServerConfig:
     # /docs・/redoc・/openapi.json を出すか。本番は出さない(開発で確かめたいときだけ true)。詳細: docs/design/security.md(S-02)
     expose_docs: bool = False
     max_body_mb: int = 5  # リクエスト本文の上限(MB)。超えたら 413(S-11)
+    control_sheet_import_max_mb: int = 50  # 管理表の内容のExcel取り込みだけ、本文の上限を広げる(MB。AD-28)
 
 
 @dataclass(frozen=True)
@@ -83,6 +84,7 @@ class AdminConfig:
     lockout_minutes: int = 5  # この時間ログインできない
     ip_lockout_failures: int = 20  # 同じ接続元から(作業者IDを問わず)続けてこの回数間違えたら(S-07)
     ip_lockout_minutes: int = 5  # その接続元は、この時間ログインできない
+    control_sheet_import_enabled: bool = False  # 管理表の内容の Excel 取り込み(AD-28)を使うか。false のときは、画面に出さず、APIは 404(今後検討する。作ったものは残してある)
 
 
 @dataclass(frozen=True)
@@ -191,7 +193,8 @@ def load_config(path: Path | None = None, home: Path | None = None) -> AppConfig
     r, pr = raw.get("reports", {}), raw.get("production_record", {})
     return _resolve(AppConfig(
         server=ServerConfig(host=s.get("host", "0.0.0.0"), port=int(s.get("port", 8000)),
-                            expose_docs=bool(s.get("expose_docs", False)), max_body_mb=int(s.get("max_body_mb", 5))),
+                            expose_docs=bool(s.get("expose_docs", False)), max_body_mb=int(s.get("max_body_mb", 5)),
+                            control_sheet_import_max_mb=int(s.get("control_sheet_import_max_mb", ServerConfig.control_sheet_import_max_mb))),
         paths=_paths_from(raw.get("paths", {})),
         sync=_sync_from(raw.get("sync", {})),
         schedule=ScheduleConfig(
@@ -203,7 +206,7 @@ def load_config(path: Path | None = None, home: Path | None = None) -> AppConfig
             daily_at=time.fromisoformat(b.get("daily_at", BackupConfig.daily_at.isoformat("minutes"))),
             keep=int(b.get("keep", BackupConfig.keep)),
         ),
-        admin=AdminConfig(**{k: int(a.get(k, getattr(AdminConfig, k))) for k in AdminConfig.__dataclass_fields__}),
+        admin=AdminConfig(**{k: (bool(a.get(k, getattr(AdminConfig, k))) if k == "control_sheet_import_enabled" else int(a.get(k, getattr(AdminConfig, k)))) for k in AdminConfig.__dataclass_fields__}),
         reports=ReportsConfig(max_days=int(r.get("max_days", ReportsConfig.max_days))),
         production_record=ProductionRecordConfig(**{k: str(pr.get(k, getattr(ProductionRecordConfig, k))) for k in ProductionRecordConfig.__dataclass_fields__}),
         timezone=raw.get("timezone", "Asia/Tokyo"),
