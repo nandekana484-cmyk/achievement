@@ -1299,6 +1299,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/control-parts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Parts
+         * @description 登録した部品(消していないもの。名前順)。
+         */
+        get: operations["list_parts_api_admin_control_parts_get"];
+        put?: never;
+        /**
+         * Create Part
+         * @description 部品を登録する(名前は重複しない)。
+         */
+        post: operations["create_part_api_admin_control_parts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/control-parts/used": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Used Rows
+         * @description 使われている行(登録済みの全ファイルNo.の行を、内容が同じものにまとめたもの。ファイルNo.の数の多い順)。
+         */
+        get: operations["used_rows_api_admin_control_parts_used_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/control-parts/{part_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update Part
+         * @description 部品を直す(名前の変更を含む)。表に入れた行は変わらない。
+         */
+        put: operations["update_part_api_admin_control_parts__part_id__put"];
+        post?: never;
+        /**
+         * Delete Part
+         * @description 部品を消す(履歴は残る。表に入れた行は変わらない)。
+         */
+        delete: operations["delete_part_api_admin_control_parts__part_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/control-parts/{part_id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Part History
+         * @description 部品の変更の履歴(新しい順)。
+         */
+        get: operations["part_history_api_admin_control_parts__part_id__history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/control-sheets/import/preview": {
         parameters: {
             query?: never;
@@ -1891,6 +1979,11 @@ export interface components {
              * @enum {string}
              */
             link: "none" | "run1" | "run2" | "xray";
+            /**
+             * Height Mm
+             * @description 行の高さ(mm。1mm 刻み)。None は様式の既定の高さ(DEFAULT_ROW_MM)
+             */
+            height_mm?: number | null;
         };
         /** ControlSheetOut */
         ControlSheetOut: {
@@ -3027,6 +3120,45 @@ export interface components {
             /** Sort Order */
             sort_order: number;
         };
+        /** PartHistoryOut */
+        PartHistoryOut: {
+            /** Action */
+            action: string;
+            /** Name */
+            name: string;
+            row: components["schemas"]["ControlRow"];
+            /** Changed By Name */
+            changed_by_name: string | null;
+            /**
+             * Changed At
+             * Format: date-time
+             */
+            changed_at: string;
+        };
+        /** PartIn */
+        PartIn: {
+            /**
+             * Name
+             * @description 部品の名前(必須。消していない部品の中で重複しない)
+             */
+            name: string;
+            row: components["schemas"]["ControlRow"];
+        };
+        /** PartOut */
+        PartOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            row: components["schemas"]["ControlRow"];
+            /** Updated By Name */
+            updated_by_name: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
         /** PasswordChangeIn */
         PasswordChangeIn: {
             /** Current Password */
@@ -3471,6 +3603,11 @@ export interface components {
              * @description 工程の行(上から順。行の番号は印刷のときに1から振る)
              */
             rows: components["schemas"]["ControlRow"][];
+            /**
+             * Base Version
+             * @description 開いたときの版(未登録は 0)。今の版と違えば 409。省略すると確かめない
+             */
+            base_version?: number | null;
         };
         /** SearchHitOut */
         SearchHitOut: {
@@ -3740,6 +3877,14 @@ export interface components {
             line_code: string;
             /** Status */
             status: string;
+        };
+        /** UsedRowOut */
+        UsedRowOut: {
+            row: components["schemas"]["ControlRow"];
+            /** File Count */
+            file_count: number;
+            /** Example File No */
+            example_file_no: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -5934,6 +6079,186 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OpenRunResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_parts_api_admin_control_parts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartOut"][];
+                };
+            };
+        };
+    };
+    create_part_api_admin_control_parts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    used_rows_api_admin_control_parts_used_get: {
+        parameters: {
+            query?: {
+                /** @description 工程名の一部 */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsedRowOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_part_api_admin_control_parts__part_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                part_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_part_api_admin_control_parts__part_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                part_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    part_history_api_admin_control_parts__part_id__history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                part_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartHistoryOut"][];
                 };
             };
             /** @description Validation Error */

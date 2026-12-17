@@ -1,0 +1,52 @@
+/* 管理表の編集の画面(AD-29): 左 = 部品、中央 = 管理票(印刷と同じ見た目)、右 = 選んだ行の詳細 */
+.ce-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.ce-head h1 { margin: 0 12px 0 0; font-size: 20px; }
+.ce-dirty { color: var(--danger); font-weight: 600; }
+.ce-clean { color: var(--muted); }
+.ce-body { display: grid; grid-template-columns: 240px minmax(790px, 1fr) 280px; gap: 12px; align-items: start; }
+.ce-center { overflow-x: auto; padding: 4px 4px 12px 26px; background: #e8e8e8; border: 1px solid var(--border); border-radius: 6px; }
+.ce-left, .ce-right { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 8px; position: sticky; top: 8px; max-height: calc(100vh - 24px); overflow-y: auto; }
+.ce-right h2 { font-size: 16px; margin: 0 0 8px; }
+.ce-right label { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; font-size: 13px; color: var(--muted); }
+.ce-right input:not([type="checkbox"]), .ce-right select, .ce-right textarea { padding: 5px 8px; font: inherit; color: var(--text); }
+.ce-right .ce-check { flex-direction: row; align-items: center; gap: 6px; }
+.ce-actions { display: flex; flex-direction: column; gap: 6px; }
+.ce-actions .admin-btn { margin-right: 0; text-align: left; }
+.ce-register { display: flex; gap: 4px; }
+.ce-register input { flex: 1; min-width: 0; }
+.ce-tabs { display: flex; gap: 4px; margin-bottom: 6px; }
+.ce-tab { flex: 1; padding: 6px 4px; font: inherit; font-size: 13px; border: 1px solid var(--border); border-radius: 6px; background: #f6f8fa; cursor: pointer; }
+.ce-tab-on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ce-search { width: 100%; box-sizing: border-box; padding: 5px 8px; font: inherit; margin-bottom: 6px; }
+.ce-cards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ce-card { display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; background: #fff; border: 1px solid var(--border); border-radius: 6px; cursor: grab; touch-action: none; user-select: none; }
+.ce-card-dragging { opacity: 0.4; }
+.ce-card-overlay { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); width: 240px; }
+.ce-card-sub, .ce-card-note { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ce-card-tools { display: flex; gap: 4px; margin-top: 4px; }
+.ce-card-tools input { flex: 1; min-width: 0; padding: 3px 6px; font: inherit; }
+.ce-card-tools .admin-btn { margin-right: 0; padding: 2px 8px; font-size: 12px; }
+.ce-empty { color: var(--muted); font-size: 13px; }
+
+/* 管理票(印刷と同じ部品)。紙の幅は印刷と同じ 194mm */
+.ce-paper { position: relative; width: 194mm; background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25); }
+.ce-paper, .ce-paper * { font-family: "Arial", "Meiryo", "Hiragino Kaku Gothic ProN", "MS Gothic", sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.ce-paper .sk-sample .sk-fileno, .ce-paper .sk-sample .sk-product-value, .ce-paper .sk-sample .sk-lot-main, .ce-paper .sk-sample .sk-a, .ce-paper .sk-sample .sk-c { color: #8a8a8a; }
+.ce-tail { height: 24px; }
+.ce-tail.ce-over { background: #cfe8ff; }
+.ce-row { cursor: pointer; }
+.ce-row:hover td { background-color: #f3f8ff; }
+.ce-selected td { background-color: #e1efff !important; box-shadow: inset 0 2px 0 #0969da, inset 0 -2px 0 #0969da; }
+.ce-selected td:first-child { box-shadow: inset 0 2px 0 #0969da, inset 0 -2px 0 #0969da, inset 2px 0 0 #0969da; }
+.ce-selected td:last-child { box-shadow: inset 0 2px 0 #0969da, inset 0 -2px 0 #0969da, inset -2px 0 0 #0969da; }
+.ce-over td { box-shadow: inset 0 3px 0 #0969da; }
+.ce-dragging { opacity: 0.5; position: relative; z-index: 5; }
+.ce-ghost td { opacity: 0.55; }
+.ce-handle { position: absolute; left: -22px; top: 50%; transform: translateY(-50%); width: 18px; text-align: center; font-size: 14px; line-height: 1; color: #555; cursor: grab; touch-action: none; user-select: none; background: #fff; border: 1px solid #bbb; border-radius: 3px; padding: 4px 0; }
+.ce-resize { position: absolute; left: 0; bottom: -4px; width: 194mm; height: 8px; cursor: ns-resize; z-index: 4; touch-action: none; }
+.ce-resize:hover { background: rgba(9, 105, 218, 0.35); }
+.ce-manager-button { font: inherit; font-weight: 900; font-size: 14px; background: transparent; border: 1px dashed #aaa; border-radius: 3px; min-width: 80px; min-height: 18px; cursor: text; padding: 0 4px; }
+.ce-manager-input { font: inherit; font-weight: 900; font-size: 14px; width: 130px; text-align: right; }
+.ce-placeholder { color: #999; font-weight: 400; font-size: 11px; }
+.ce-fit { position: sticky; bottom: 0; z-index: 6; margin: 8px 0 0; padding: 6px 10px; background: #e6f4ea; border-radius: 6px; font-weight: 600; }
+.ce-fit-over { background: #ffeef0; color: #cf222e; }

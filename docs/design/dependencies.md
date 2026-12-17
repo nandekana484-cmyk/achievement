@@ -64,6 +64,18 @@ PyPI の公開ページ(JSON API)、GitHub、pypistats.org で確かめた。
 - 関数の中で読み込む(使うときだけ)。`packaging/genba.spec` の hiddenimports に openpyxl と xlrd を足した(**exe のビルドは確かめていない**。次に `packaginguild.ps1` を動かすときに、取り込みが exe でも動くか確かめる)
 - ユーザーの Excel は、テストにもリポジトリにも入れない(最後に保存した人の名前などが入っているため)
 
+## ドラッグの部品(AD-29、2026-11-13)
+
+管理画面「管理表の内容」の編集の画面([control-sheet.md](control-sheet.md))の、部品のドラッグと行の並べ替えのため。npm 11(`npx -y npm@11.21.0 install`)で入れた。
+
+| ライブラリ | 版 | ライセンス | 使い道 |
+| --- | --- | --- | --- |
+| @dnd-kit/core | 6.3.1 | MIT | ドラッグと入れる位置の判定 |
+| @dnd-kit/sortable | 10.0.0 | MIT | 行の並べ替え |
+| @dnd-kit/utilities | 3.2.2 | MIT | 変形(transform)の文字 |
+
+- どれも公開から2週間以上。版は固定(`^` なし)。製品に組み込む(フロントエンドの管理画面のファイルに入る。編集の画面だけ別ファイルにして、開くときに読み込む)
+
 ## 脆弱性の確認(npm audit と pip-audit)
 
 - フロントエンド: `cd frontend` → `npm audit`(開発用を含む)。2026-10-25 は 0件

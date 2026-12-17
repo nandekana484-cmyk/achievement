@@ -73,57 +73,53 @@ test("64 管理画面「管理表の内容」: 登録・コピー・履歴・未
   await expect(list.getByRole("row", { name: /0722/ })).toContainText("未登録(今の計画にある)"); // 計画にあって未登録
   await page.screenshot({ path: `${SCREENS}/64-admin-control-sheets-list-before.png`, fullPage: true });
 
-  // 様式の例(SMT-1、X線検査)を登録する
+  // 編集の画面(AD-29): 様式の例(SMT-1、X線検査)の部品を入れて登録する。空の8行から始まる
   await list.getByRole("row", { name: /0722/ }).getByRole("button", { name: "登録する" }).click();
-  await page.getByLabel("管理No").fill("MP-0722");
-  await page.getByRole("button", { name: "空の行を足す", exact: true }).click();
-  const r1 = page.getByRole("listitem", { name: "1 行目" });
-  await r1.getByLabel(/^工程名\(日本語/).fill("SMT-1(リフロー)");
-  await r1.getByLabel("区分").selectOption("internal");
-  await r1.getByLabel(/作業要領・注意点/).fill("Side B");
-  await r1.getByLabel("将来の自動入力のための対応(今は印刷に使いません)").selectOption("run1");
-  await page.getByRole("button", { name: "空の行を足す", exact: true }).click();
-  const r2 = page.getByRole("listitem", { name: "2 行目" });
-  await r2.getByLabel(/^工程名\(日本語/).fill("X線検査");
-  await r2.getByLabel("工程名のベトナム語(任意)").fill("Kiểm tra X-quang");
-  await r2.getByLabel("区分").selectOption("internal");
-  await r2.getByLabel(/作業要領・注意点/).fill("ロケーション\n検査数  5 枚");
-  await r2.getByLabel(/ライン名の欄を使う/).uncheck(); // 斜線
-  await r2.getByLabel("将来の自動入力のための対応(今は印刷に使いません)").selectOption("xray");
-  // 並べ替えと削除: 3行目を足して、2行目の上へ動かし、消す
-  await page.getByRole("button", { name: "空の行を足す", exact: true }).click();
-  const r3 = page.getByRole("listitem", { name: "3 行目" });
-  await r3.getByLabel(/^工程名\(日本語/).fill("仮の行");
-  await r3.getByRole("button", { name: "上へ" }).click();
-  await expect(page.getByRole("listitem", { name: "2 行目" }).getByLabel(/^工程名\(日本語/)).toHaveValue("仮の行");
-  await page.getByRole("listitem", { name: "2 行目" }).getByRole("button", { name: "この行を削除" }).click();
-  await expect(page.getByRole("listitem", { name: "2 行目" }).getByLabel(/^工程名\(日本語/)).toHaveValue("X線検査");
+  await expect(page.locator(".ce-paper .ce-row")).toHaveCount(8);
+  await page.getByRole("button", { name: "管理No(クリックして直す)" }).click();
+  await page.getByRole("textbox", { name: "管理No(クリックして直す)" }).fill("MP-0722");
+  await page.keyboard.press("Enter");
+  await page.locator(".ce-card", { hasText: "SMT-1(例)" }).first().dblclick();
+  await page.locator(".ce-card", { hasText: "X線検査(例)" }).first().dblclick();
+  await expect(page.locator(".ce-paper .ce-row")).toHaveCount(10);
   await page.getByRole("button", { name: "保存する" }).click();
-  await expect(page.getByRole("status")).toContainText("保存しました(版 1)");
+  await expect(page.getByRole("status").filter({ hasText: "保存しました(版 1)" })).toBeVisible();
   await page.screenshot({ path: `${SCREENS}/65-admin-control-sheets-editor.png`, fullPage: true });
 
   // もう一度保存すると版 2。履歴から前の版を読み込める
-  await page.getByLabel("管理No").fill("MP-0722A");
+  await page.getByRole("button", { name: "管理No(クリックして直す)" }).click();
+  await page.getByRole("textbox", { name: "管理No(クリックして直す)" }).fill("MP-0722A");
+  await page.keyboard.press("Enter");
   await page.getByRole("button", { name: "保存する" }).click();
-  await expect(page.getByRole("status")).toContainText("保存しました(版 2)");
+  await expect(page.getByRole("status").filter({ hasText: "保存しました(版 2)" })).toBeVisible();
   await expect(page.locator(".cs-history li")).toHaveCount(2);
   await page.locator(".cs-history li", { hasText: "版 1" }).getByRole("button", { name: "この版を読み込む" }).click();
-  await expect(page.getByLabel("管理No")).toHaveValue("MP-0722");
+  await expect(page.getByRole("button", { name: "管理No(クリックして直す)" })).toContainText("MP-0722");
   await page.getByRole("button", { name: "保存する" }).click(); // 前の版の内容で、新しい版 3
-  await expect(page.getByRole("status")).toContainText("保存しました(版 3)");
+  await expect(page.getByRole("status").filter({ hasText: "保存しました(版 3)" })).toBeVisible();
 
-  // ほかのファイルNo.へコピー
+  // ほかのファイルNo.の内容をコピーして始める(保存すると登録される)
   await page.getByRole("button", { name: "一覧に戻る" }).click();
   await page.getByLabel("ファイルNo.", { exact: true }).fill("0800");
   await page.getByLabel("コピー元").selectOption("0722");
-  await page.getByRole("button", { name: "登録する", exact: true }).first().click();
-  await expect(page.getByRole("heading", { name: "ファイルNo. 0800 の管理表の内容" })).toBeVisible();
-  await expect(page.getByRole("listitem", { name: "1 行目" }).getByLabel(/^工程名\(日本語/)).toHaveValue("SMT-1(リフロー)");
-  await expect(page.getByLabel("管理No")).toHaveValue(""); // 管理No はコピーしない
+  await page.getByRole("button", { name: "編集の画面を開く" }).click();
+  await expect(page.getByRole("heading", { name: "ファイルNo. 0800 の管理表の内容(編集)" })).toBeVisible();
+  await expect(page.locator(".ce-paper .ce-row")).toHaveCount(10);
+  expect(await page.locator(".ce-paper .ce-row .sk-name b").allTextContents()).toContain("SMT-1(リフロー)");
+  await expect(page.getByRole("button", { name: "管理No(クリックして直す)" })).not.toContainText("MP-0722"); // 管理No はコピーしない
+  await page.getByRole("button", { name: "保存する" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "保存しました(版 1)" })).toBeVisible();
   await page.getByRole("button", { name: "一覧に戻る" }).click();
   await expect(list.getByRole("row", { name: /0722/ })).toContainText("登録済み");
   await expect(list.getByRole("row", { name: /0722/ })).toContainText("管理 花子");
+  await expect(list.getByRole("row", { name: /0800/ })).toContainText("登録済み");
   await expect(list.getByRole("row", { name: /0915/ })).toContainText("未登録(今の計画にある)");
+  await page.getByLabel("ファイルNo.・製品名で検索").fill("0915"); // 検索と未登録の絞り込み
+  await expect(list.getByRole("row")).toHaveCount(2);
+  await page.getByLabel("ファイルNo.・製品名で検索").fill("");
+  await page.getByLabel("未登録だけ").check();
+  await expect(list.getByRole("row", { name: /0722/ })).toHaveCount(0);
+  await page.getByLabel("未登録だけ").uncheck();
   await page.screenshot({ path: `${SCREENS}/66-admin-control-sheets-list.png`, fullPage: true });
 });
 

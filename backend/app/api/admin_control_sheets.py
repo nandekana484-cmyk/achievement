@@ -26,6 +26,7 @@ class SaveIn(BaseModel):
 
     manager_no: str = Field(default="", max_length=50, description="管理No(文字。ファイルNo.ごと)")
     rows: list[ControlRow] = Field(description="工程の行(上から順。行の番号は印刷のときに1から振る)")
+    base_version: int | None = Field(default=None, ge=0, description="開いたときの版(未登録は 0)。今の版と違えば 409。省略すると確かめない")
 
 
 class CopyIn(BaseModel):
@@ -52,7 +53,7 @@ def get_sheet(file_no: str, _: Admin, session: Db) -> ControlSheetOut:
 @router.put("/{file_no}", response_model=ControlSheetOut)
 def save_sheet(file_no: str, body: SaveIn, admin: Admin, session: Db) -> ControlSheetOut:
     """内容を保存する(新しい版を足す。未登録なら新しく作る)。"""
-    return control_sheets.save(session, admin, file_no, body.manager_no, body.rows)
+    return control_sheets.save(session, admin, file_no, body.manager_no, body.rows, body.base_version)
 
 
 @router.post("/{file_no}/copy", response_model=ControlSheetOut)
