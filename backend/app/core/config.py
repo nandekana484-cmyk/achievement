@@ -84,6 +84,7 @@ class AdminConfig:
     lockout_minutes: int = 5  # この時間ログインできない
     ip_lockout_failures: int = 20  # 同じ接続元から(作業者IDを問わず)続けてこの回数間違えたら(S-07)
     ip_lockout_minutes: int = 5  # その接続元は、この時間ログインできない
+    control_sheet_import_enabled: bool = False  # 管理表の内容の Excel 取り込み(AD-28)を使うか。false のときは、画面に出さず、APIは 404(今後検討する。作ったものは残してある)
 
 
 @dataclass(frozen=True)
@@ -205,7 +206,7 @@ def load_config(path: Path | None = None, home: Path | None = None) -> AppConfig
             daily_at=time.fromisoformat(b.get("daily_at", BackupConfig.daily_at.isoformat("minutes"))),
             keep=int(b.get("keep", BackupConfig.keep)),
         ),
-        admin=AdminConfig(**{k: int(a.get(k, getattr(AdminConfig, k))) for k in AdminConfig.__dataclass_fields__}),
+        admin=AdminConfig(**{k: (bool(a.get(k, getattr(AdminConfig, k))) if k == "control_sheet_import_enabled" else int(a.get(k, getattr(AdminConfig, k)))) for k in AdminConfig.__dataclass_fields__}),
         reports=ReportsConfig(max_days=int(r.get("max_days", ReportsConfig.max_days))),
         production_record=ProductionRecordConfig(**{k: str(pr.get(k, getattr(ProductionRecordConfig, k))) for k in ProductionRecordConfig.__dataclass_fields__}),
         timezone=raw.get("timezone", "Asia/Tokyo"),

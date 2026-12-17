@@ -2,6 +2,9 @@
 
 import json
 import logging
+from dataclasses import replace
+
+import pytest
 
 from book_helpers import Cluster, SheetSpec, build_xls, build_xlsx, example_sheet
 from sqlalchemy import func, select
@@ -11,6 +14,17 @@ from app.db.models import AuditLog, ControlSheetImport, ControlSheetVersion
 from records_helpers import new_session, ok
 
 BASE = "/api/admin/control-sheets"
+
+
+@pytest.fixture(autouse=True)
+def import_on(monkeypatch, request):
+    """Excel 取り込みは既定で無効(404)。このファイルのテストは有効にして動かす。無効のときの確認は @pytest.mark.import_off。"""
+    if request.node.get_closest_marker("import_off"):
+        return
+    from app.api import admin_control_sheet_import as api
+
+    real = api.get_config
+    monkeypatch.setattr(api, "get_config", lambda: replace(real(), admin=replace(real().admin, control_sheet_import_enabled=True)))
 
 
 def preview(client, data, filename="工程表.xlsx"):
@@ -218,3 +232,23 @@ def test_a_thousand_sheets_are_checked_and_registered_in_time(client, admin):
     print(f"SHEETS1000 check {checked:.1f}s register {time.perf_counter() - t:.1f}s")
     assert checked < 60
     assert ok(preview(client, data))["counts"] == {"unchanged": 1000}
+
+
+@pytest.mark.import_off
+def test_import_is_hidden_by_default(client, admin):
+    """既定(control_sheet_import_enabled = false)では、取り込みのAPIは 404(ログインしたあと。ログインしていなければ 401)。"""
+    assert preview(client, book("0722")).status_code == 401
+    login(client)
+    assert preview(client, book("0722")).status_code == 404
+    assert client.post(f"{BASE}/import/apply", params={"filename": "a.xlsx"}, content=b"x", headers=H).status_code == 404
+    assert client.get(f"{BASE}/imports", headers=H).status_code == 404
+    assert ok(client.get("/api/admin/me"))["control_sheet_import_enabled"] is False  # 画面は出さない
+
+
+def test_import_enabled_config(tmp_path):
+    from app.core.config import AdminConfig, load_config
+
+    assert AdminConfig().control_sheet_import_enabled is False
+    (tmp_path / "c.toml").write_text("[admin]\ncontrol_sheet_import_enabled = true\nidle_minutes = 10\n", encoding="utf-8")
+    cfg = load_config(tmp_path / "c.toml").admin
+    assert (cfg.control_sheet_import_enabled, cfg.idle_minutes) == (True, 10)

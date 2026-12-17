@@ -1556,6 +1556,8 @@ export interface components {
              * Format: date
              */
             workday: string;
+            /** Control Sheet Import Enabled */
+            control_sheet_import_enabled: boolean;
         };
         /** AllocLotOut */
         AllocLotOut: {

@@ -24,7 +24,7 @@ mkdirSync(dataDir, { recursive: true });
 const config = join(dataDir, "config.toml");
 const posix = (path) => path.replaceAll("\\", "/");
 // 実績の書き出し(e2e/actuals.spec.ts)の保存先も、確認用のフォルダの中にする
-writeFileSync(config, `[paths]\ndatabase = "${posix(join(dataDir, "genba.db"))}"\nexchange_dir = "${posix(join(dataDir, "exchange"))}"\n`, "utf-8");
+writeFileSync(config, `[paths]\ndatabase = "${posix(join(dataDir, "genba.db"))}"\nexchange_dir = "${posix(join(dataDir, "exchange"))}"\n\n[admin]\ncontrol_sheet_import_enabled = true\n`, "utf-8");
 
 // テスト用の時計は GENBA_TEST_MODE=1 と組でだけ有効になる(app/core/clock.py)
 const env = {
