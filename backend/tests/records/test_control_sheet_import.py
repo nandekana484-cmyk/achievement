@@ -1,5 +1,6 @@
 """管理表の内容の Excel 取り込み(AD-28)のAPI: 確かめるだけでDBに書かない、登録と履歴、上書きの警告、戻せること、管理者だけ、上限の大きさ。"""
 
+import hashlib
 import json
 import logging
 from dataclasses import replace
@@ -131,13 +132,14 @@ def test_bad_requests(client, admin):
 
 def test_apply_refuses_a_different_book_from_the_one_checked(client, admin):
     login(client)
-    checked = ok(preview(client, book("0722", "0723")))
-    assert len(checked["sha256"]) == 64 and checked["sha256"] == __import__("hashlib").sha256(book("0722", "0723")).hexdigest()
+    data = book("0722", "0723")  # 同じ内容でも、作るたびにバイト列は変わる(zip の中の時刻)ので、SHA-256 を比べるときは、1回作ったものを使い回す
+    checked = ok(preview(client, data))
+    assert len(checked["sha256"]) == 64 and checked["sha256"] == hashlib.sha256(data).hexdigest()
     other = build_xlsx(example_sheet("0722", file_no_cell="", manager_no="別のブック"), example_sheet("0723", file_no_cell=""))  # 同じファイルNo.・同じ状態だが、中身が違うブック
     r = apply(client, other, ["0722"], sha256=checked["sha256"], states={"0722": {"status": "new", "version": 0}})
     assert r.status_code == 409 and "確かめたブックと違います。もう一度確かめてください" in r.json()["detail"]
     assert client.get(f"{BASE}/0722", headers=H).status_code == 404  # 登録されていない
-    assert ok(apply(client, book("0722", "0723"), ["0722"], sha256=checked["sha256"], states={"0722": {"status": "new", "version": 0}}))["registered"] == 1  # 同じブックなら通る
+    assert ok(apply(client, data, ["0722"], sha256=checked["sha256"], states={"0722": {"status": "new", "version": 0}}))["registered"] == 1  # 同じブックなら通る
 
 
 def test_apply_refuses_when_the_state_changed_after_checking(client, admin):

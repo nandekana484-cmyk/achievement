@@ -1,12 +1,12 @@
 // 管理表の内容(K社製品ロット管理票のファイルNo.ごとの内容): 一覧(登録済みと、今の計画にあって未登録のファイルNo.。検索と、未登録だけの絞り込み)と、新しく作る(空の8行から / 別のファイルNo.の内容をコピーして)。
 // 内容の編集は、印刷と同じ見た目の上で行う編集の画面(ControlSheetEditorPage)。
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useState } from "react";
 import type { components } from "../../api/schema";
-import { adminApi, useAdminCall } from "../adminApi";
+import { adminApi } from "../adminApi";
 import { ct } from "../messagesControlSheet";
 import { Feedback, useAdminList } from "../parts";
 import type { Start } from "./ControlSheetEditorPage";
-import { ImportPanel } from "./ImportPanel";
+import { ImportSection, useImportEnabled } from "./ImportSection";
 
 // 編集の画面は、ドラッグの部品(@dnd-kit)を含むので、開くときに読み込む(現場の画面や一覧を重くしない)
 const ControlSheetEditorPage = lazy(() => import("./ControlSheetEditorPage").then((m) => ({ default: m.ControlSheetEditorPage })));
@@ -23,11 +23,7 @@ export function ControlSheetsPage() {
   const [search, setSearch] = useState("");
   const [onlyUnregistered, setOnlyUnregistered] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
-  const call = useAdminCall();
-  const [importEnabled, setImportEnabled] = useState(false); // Excel 取り込みは、config.toml の [admin] control_sheet_import_enabled が true のときだけ出す
-  useEffect(() => {
-    void call(() => adminApi.GET("/api/admin/me")).then((r) => r.ok && setImportEnabled(r.data.control_sheet_import_enabled));
-  }, [call]);
+  const importEnabled = useImportEnabled(); // Excel 取り込みは、config.toml の [admin] control_sheet_import_enabled が true のときだけ出す
 
   if (editing) {
     return (
@@ -51,7 +47,7 @@ export function ControlSheetsPage() {
       <h1>{ct("cs.title")}</h1>
       <p className="admin-note">{ct("cs.note")}</p>
       <Feedback error={error ?? localError} />
-      {importEnabled && <ImportPanel onApplied={reload} />}
+      <ImportSection enabled={importEnabled} onApplied={reload} />
       <form className="admin-add" aria-label={ct("cs.newTitle")} onSubmit={(e) => { e.preventDefault(); create(); }}>
         <h2>{ct("cs.newTitle")}</h2>
         <input aria-label={ct("cs.fileNo")} placeholder={ct("cs.fileNo")} value={fileNo} maxLength={20} onChange={(e) => setFileNo(e.target.value)} />
