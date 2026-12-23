@@ -4,15 +4,15 @@
 
 .slip-frame-a4 { page: sheet-k; width: 194mm; height: 280mm; }
 
-/* 詰め具合(.sk-d0 が様式のまま)。収まらないとき、先に行の高さ(d1〜d3)、あとで文字(d4〜d6。最小 8px)を縮める。ControlSheet.tsx が描いてから測って決める */
-.sk-d0 { --row-h: 48px; --fs: 9.5px; --lh: 14px; --memo-h: 110px; --stamp-h: 52px; --last-h: 38px; --pad: 2px; --top-h: 40px; --title-fs: 32px; --lot-h: 38px; --circle-h: 28px; --circle-size: 32px; --head-h: 32px; }
-.sk-d1 { --row-h: 40px; --memo-h: 100px; --stamp-h: 46px; --last-h: 34px; }
-.sk-d2 { --row-h: 32px; --memo-h: 90px; --stamp-h: 40px; --last-h: 30px; }
-.sk-d3 { --row-h: 24px; --memo-h: 76px; --stamp-h: 34px; --last-h: 26px; --top-h: 34px; }
-.sk-d4 { --row-h: 0px; --fs: 9px; --lh: 12px; --memo-h: 64px; --stamp-h: 30px; --last-h: 22px; }
-.sk-d5 { --row-h: 0px; --fs: 8.5px; --lh: 11px; --memo-h: 56px; --stamp-h: 26px; --last-h: 20px; --top-h: 30px; --title-fs: 26px; --lot-h: 32px; --circle-h: 22px; --circle-size: 22px; --head-h: 28px; }
-.sk-d6 { --row-h: 0px; --fs: 8px; --lh: 10px; --memo-h: 48px; --stamp-h: 22px; --last-h: 18px; --pad: 1px; --top-h: 26px; --title-fs: 22px; --lot-h: 28px; --circle-h: 18px; --circle-size: 18px; --head-h: 26px; }
-.sk-d7 { --row-h: 0px; --fs: 8px; --lh: 10px; --memo-h: 34px; --stamp-h: 18px; --last-h: 16px; --pad: 1px; --top-h: 22px; --title-fs: 18px; --lot-h: 24px; --circle-h: 14px; --circle-size: 14px; --head-h: 24px; }
+/* 詰め具合(.sk-d0 が様式のまま)。行の高さは保存した高さ(mm)に倍率 --rk を掛ける。収まらないとき、先に行の高さ(d1〜d3)、あとで文字(d4〜d6。最小 8px)を縮める。ControlSheet.tsx が描いてから測って決める */
+.sk-d0 { --rk: 1; --fs: 9.5px; --lh: 14px; --memo-h: 110px; --stamp-h: 52px; --last-h: 38px; --pad: 2px; --top-h: 40px; --title-fs: 32px; --lot-h: 38px; --circle-h: 28px; --circle-size: 32px; --head-h: 32px; }
+.sk-d1 { --rk: 0.83; --memo-h: 100px; --stamp-h: 46px; --last-h: 34px; }
+.sk-d2 { --rk: 0.67; --memo-h: 90px; --stamp-h: 40px; --last-h: 30px; }
+.sk-d3 { --rk: 0.5; --memo-h: 76px; --stamp-h: 34px; --last-h: 26px; --top-h: 34px; }
+.sk-d4 { --rk: 0; --fs: 9px; --lh: 12px; --memo-h: 64px; --stamp-h: 30px; --last-h: 22px; }
+.sk-d5 { --rk: 0; --fs: 8.5px; --lh: 11px; --memo-h: 56px; --stamp-h: 26px; --last-h: 20px; --top-h: 30px; --title-fs: 26px; --lot-h: 32px; --circle-h: 22px; --circle-size: 22px; --head-h: 28px; }
+.sk-d6 { --rk: 0; --fs: 8px; --lh: 10px; --memo-h: 48px; --stamp-h: 22px; --last-h: 18px; --pad: 1px; --top-h: 26px; --title-fs: 22px; --lot-h: 28px; --circle-h: 18px; --circle-size: 18px; --head-h: 26px; }
+.sk-d7 { --rk: 0; --fs: 8px; --lh: 10px; --memo-h: 34px; --stamp-h: 18px; --last-h: 16px; --pad: 1px; --top-h: 22px; --title-fs: 18px; --lot-h: 24px; --circle-h: 14px; --circle-size: 14px; --head-h: 24px; }
 .sk-d7 .sk-lot { margin-bottom: 2px; }
 .sk-d7 .sk-product { margin-bottom: 2px; }
 .sk-d7 .sk-progress-title { margin: 2px 0 1px; }
@@ -83,7 +83,7 @@
 .sk-progress-title .sk-vi { display: inline; margin-left: 6px; font-size: 8px; }
 .sk-head-row td { background: #fafafa; font-size: 9.5px; font-weight: bold; height: var(--head-h); }
 .sk-head-row td:nth-child(6) .sk-vi { font-size: 7px; }
-.sk-row { height: var(--row-h); }
+.sk-no { position: relative; }
 .sk .sk-row td { padding: var(--pad) 3px; }
 .sk .sk-name { font-size: var(--fs); line-height: 1.2; }
 .sk-name b { display: block; }

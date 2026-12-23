@@ -30,6 +30,7 @@ import "./admin/reports/report.css";
 import "./print/record.css";
 import "./print/idslips/idslip.css";
 import "./print/idslips/controlsheet.css";
+import "./admin/controlsheets/editor.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

@@ -21,6 +21,8 @@ from app.services import audit
 from app.services.errors import NotFound, RuleViolation
 
 MAX_ROWS = 100
+MIN_ROW_MM, MAX_ROW_MM = 6, 60  # 行の高さの範囲(mm)
+DEFAULT_ROW_MM = 12.7  # 様式の行の高さ(48px)。高さの無い行は、この高さとみなす
 MIN_PRINT_ROWS = 8  # 印刷する行の数の下限。登録した行がこれより少ないときは、下に空の行を足す(足す行は、様式の4〜8の行と同じく、ライン名の欄に斜線。未登録の空の8行は斜線なし)
 Kind = Literal["internal", "external", "none"]  # 区分: 社内 / 社外 / なし
 Link = Literal["none", "run1", "run2", "xray"]  # 将来の自動入力のための対応(今は印刷に使わない)
@@ -37,6 +39,7 @@ class ControlRow(BaseModel):
     procedure: str = Field(default="", max_length=2000, description="作業要領・注意点(複数行)")
     use_line: bool = Field(default=True, description="ライン名の欄を使うか(使わない行は斜線を引く)")
     link: Link = "none"
+    height_mm: int | None = Field(default=None, ge=MIN_ROW_MM, le=MAX_ROW_MM, description="行の高さ(mm。1mm 刻み)。None は様式の既定の高さ(DEFAULT_ROW_MM)")
 
 
 class ControlSheetOut(BaseModel):
@@ -145,11 +148,14 @@ def add_version(session: Session, admin: Operator, key: str, manager_no: str, ro
     return _out(session, v)
 
 
-def save(session: Session, admin: Operator, file_no: str, manager_no: str, rows: list[ControlRow]) -> ControlSheetOut:
-    """内容を保存する(新しい版を足す)。今の内容と同じなら、版は足さず今の版を返す。"""
+def save(session: Session, admin: Operator, file_no: str, manager_no: str, rows: list[ControlRow], base_version: int | None = None) -> ControlSheetOut:
+    """内容を保存する(新しい版を足す)。今の内容と同じなら、版は足さず今の版を返す。base_version(開いたときの版。未登録は 0)が今の版と違えば、保存せずに断る(ほかの管理者が保存した)。"""
     key, manager_no, rows = check_file_no(file_no), manager_no.strip(), _clean_rows(rows)
     with write_transaction(session):
         cur = get_current(session, key)
+        now_version = cur.version if cur else 0
+        if base_version is not None and base_version != now_version:
+            raise RuleViolation(f"ファイルNo.({key})は、開いたあとに別の人が保存しました(開いたときは版 {base_version}、今は版 {now_version})。保存していません。開き直して、内容を確かめてください")
         if cur and cur.manager_no == manager_no and cur.rows == rows:
             return cur
         return add_version(session, admin, key, manager_no, rows, "save")

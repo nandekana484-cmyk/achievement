@@ -62,7 +62,7 @@ test("74 管理画面で Excel を取り込む: 確かめる(DBに書かない)�
   await expect(page.locator(".cs-history li")).toHaveCount(2);
   await expect(page.locator(".cs-history li").first()).toContainText("Excel から取り込み(ブック「import-test.xlsx」)");
   await page.locator(".cs-history li", { hasText: "版 1" }).getByRole("button", { name: "この版を読み込む" }).click();
-  await expect(page.getByLabel("管理No")).toHaveValue("手で直した");
+  await expect(page.getByRole("button", { name: "管理No(クリックして直す)" })).toContainText("手で直した");
 });
 
 test("75 取り込んだ内容が、識別票のページの管理表に出る(登録した行 + 8行になるまでの空の行)", async ({ page }) => {

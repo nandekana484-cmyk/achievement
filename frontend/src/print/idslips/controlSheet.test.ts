@@ -50,6 +50,14 @@ describe("K社製品ロット管理票の欄", () => {
     expect(mixed.match(/data-row=/g)).toHaveLength(8);
   });
 
+  it("行の高さは保存した高さ(mm)。高さの無い行は様式の既定(12.7mm)。印刷は倍率 --rk を掛ける", () => {
+    const rows = sheetRows({ registered: true, manager_no: "", rows: [row({ height_mm: 20 }), row({ height_mm: null })] });
+    expect(rows.map((r) => r.heightMm)).toEqual([20, 12.7]);
+    const h = html(slip({ registered: true, manager_no: "", rows: [row({ height_mm: 20 }), row()] }));
+    expect(h).toContain("height:calc(20mm * var(--rk))");
+    expect(h).toContain("height:calc(12.7mm * var(--rk))");
+  });
+
   it("収まらないとき、次の詰め具合へ(最後の段階では止まる)", () => {
     expect(nextLevel(0, MAX_HEIGHT_PX)).toBeNull();
     expect(nextLevel(0, MAX_HEIGHT_PX + 1)).toBe(1);
