@@ -107,6 +107,7 @@ npm audit の指摘(AD-30 の調査。4件)は、**0件になった**(`npm audit
 | --- | --- | --- | --- |
 | jsbarcode | なし | 3.12.3 | 識別票の Code 39 のバーコード。ライセンスは **MIT**(`node_modules/jsbarcode/MIT-LICENSE.txt`)。アプリに含める(ビルドで `dist` に入る)。CDN からは読み込まない |
 
+- **製品で使っている**(`dependencies`。画面に出す識別票の符号を作る)ので、devDependencies には移さない。様式の HTML が CDN から読む JsBarcode は確認用で、別。符号の正しさは `code39.table.test.ts` が規格の表と突き合わせて確かめる
 - 使うのは符号にする処理だけ(`JsBarcode(object, 値, { format: "CODE39" })` で 0/1 の列を得る)。SVG はアプリ側で mm の大きさで描く(`frontend/src/print/idslips/code39.ts`)
 - 依存の変更は npm 11(`npx -y npm@11.21.0 install jsbarcode`)で行った。追加した依存は jsbarcode 1つ(依存なし)
 - `npm audit` は moderate 3件(minimatch → @redocly/openapi-core → openapi-typescript。開発のときだけ使う型の生成)。jsbarcode ではなく、今回の変更で増えたものではない
