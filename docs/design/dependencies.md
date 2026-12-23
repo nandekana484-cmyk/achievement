@@ -79,11 +79,27 @@ PyPI の公開ページ(JSON API)、GitHub、pypistats.org で確かめた。
 ## 脆弱性の確認(npm audit と pip-audit)
 
 - フロントエンド: `cd frontend` → `npm audit`(開発用を含む)。2026-10-25 は 0件
-- バックエンド: pip-audit は `requirements*.txt` には入れていない(開発指針 0-8)。使うときは、venv の外に入れる(`pip install pip-audit --target <一時フォルダ>`)か、venv に一時的に入れる
+- バックエンド: pip-audit は `requirements-dev.txt` に入れた(AD-31。開発用だけ。exe には入れない。`genba.spec` の excludes にも `pip_audit` を足した)。`pip install -r requirements-dev.txt` で入る
   - **日本語のコメントがある `requirements.txt` は、Windows の既定の文字コード(cp932)で読めずに止まる**(`UnicodeDecodeError: 'cp932' codec can't decode byte`)。**`PYTHONUTF8=1` を付けて動かす**
   - PowerShell: `$env:PYTHONUTF8 = "1"; python -m pip_audit -r requirements.txt --progress-spinner off`(venv の中で。venv の全パッケージを調べるときは `-r` を外す)
   - pip-audit は、パッケージ名と版を公開の脆弱性のデータベースに問い合わせる(通信が出る。ソースやデータは送らない)
 - 2026-10-25(AD-9)は、`npm audit` 0件、pip-audit は既知の脆弱性なし
+- 使い方(venv の中。PowerShell): `$env:PYTHONUTF8 = "1"; python -m pip_audit --progress-spinner off`(**入っている環境そのものを調べる。これを使う**)。`-r requirements-dev.txt` は、別の環境で解決し直すので、入っている版の古さは見つからない(2026-12-23 に、これで opentelemetry-api の古い版を見落とした)
+
+## npm audit と pip-audit の指摘を直した(AD-31、2026-12-23)
+
+npm audit の指摘(AD-30 の調査。4件)は、**0件になった**(`npm audit` も `npm audit --omit=dev` も)。依存の変更は npm 11 で行った。
+
+| ライブラリ | 前 | 後 | 指摘 | 公開日 | 配布物 |
+| --- | --- | --- | --- | --- | --- |
+| vite | 7.3.7 | 7.3.8 | GHSA-p4f5-76q4-ffq7(critical。開発用サーバーをネットワークに開いていると、任意のコードを実行される) | 2026-11-09 | 入らない(開発用) |
+| react-router-dom / react-router | 7.18.4 | 7.18.7 | GHSA-2rq8-3rm6-2w8f(SSR のサービス拒否)、GHSA-qhgm-jj2j-75wj(turbo-stream のプロトタイプ汚染)。どちらも Framework / RSC モードだけ。このアプリは宣言的な使い方(BrowserRouter)で、起こらない | 2026-11-24 | 入る(画面のファイル)。peer は react >=18 のまま |
+| semver(間接。@babel/core 経由) | 6.3.1 | 6.3.2 | GHSA-rfgr-cjwv-66j6(範囲の解釈の ReDoS。ローカルだけ) | 2026-11-02 | 入らない(開発用)。`package.json` は変えず、lockfile だけ |
+| set-cookie-parser(react-router の依存。つられて上がった) | 2.7.2 | 2.7.3 | (指摘なし) | 2026-10-23 | 入る(react-router 経由) |
+
+- react-router-dom の 7.18.8 は 2026-12-16 公開で、2週間たっていないので 7.18.7 にした。vitest と @vitejs/plugin-react は同じ vite 7.3.8 を使う(`npm ls vite`)
+- **pip-audit**(2.10.1、Apache-2.0)を `requirements-dev.txt` に入れた(開発用だけ)。連れて入るもの: CacheControl・cyclonedx-python-lib・pip-api・pip-requirements-parser・requests・rich ほか(MIT / BSD / Apache-2.0 / PSF。certifi は MPL-2.0 = ファイル単位のコピーレフト。開発用だけで、配布物に入らない)
+- pip-audit の指摘: **opentelemetry-api 1.45.1**(fastapi 0.150 が使う間接の依存)に CVE-2026-126360(GHSA-mf5v-w3w3-f6cg。medium、CVSS 5.3。`traceparent` の解釈の ReDoS)。FastAPI は受けた要求のヘッダーを `propagate.extract` にかけるが、攻撃には値に改行が入る必要があり、HTTP の通信ではヘッダーの値に改行は入れられない(uvicorn の httptools も h11 も拒否することを確かめた)ので、このアプリで起こるとは考えにくい。**1.45.2(2026-10-29 公開)に上げ、`requirements.txt` に固定した**(間接の依存だが、直した版に揃えるため)。再確認で指摘なし
 
 ## 2026-11-04 JsBarcode の追加(AD-20)
 
