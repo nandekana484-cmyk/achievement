@@ -99,7 +99,7 @@ npm audit の指摘(AD-30 の調査。4件)は、**0件になった**(`npm audit
 
 - react-router-dom の 7.18.8 は 2026-12-16 公開で、2週間たっていないので 7.18.7 にした。vitest と @vitejs/plugin-react は同じ vite 7.3.8 を使う(`npm ls vite`)
 - **pip-audit**(2.10.1、Apache-2.0)を `requirements-dev.txt` に入れた(開発用だけ)。連れて入るもの: CacheControl・cyclonedx-python-lib・pip-api・pip-requirements-parser・requests・rich ほか(MIT / BSD / Apache-2.0 / PSF。certifi は MPL-2.0 = ファイル単位のコピーレフト。開発用だけで、配布物に入らない)
-- pip-audit の指摘: **opentelemetry-api 1.45.1**(fastapi 0.150 が使う間接の依存)に CVE-2026-126360(GHSA-mf5v-w3w3-f6cg。medium、CVSS 5.3。`traceparent` の解釈の ReDoS)。FastAPI は受けた要求のヘッダーを `propagate.extract` にかけるが、攻撃には値に改行が入る必要があり、HTTP の通信ではヘッダーの値に改行は入れられない(uvicorn の httptools も h11 も拒否することを確かめた)ので、このアプリで起こるとは考えにくい。**1.45.2(2026-10-29 公開)に上げ、`requirements.txt` に固定した**(間接の依存だが、直した版に揃えるため)。再確認で指摘なし
+- pip-audit の指摘: **opentelemetry-api 1.45.1**(fastapi 0.150 が使う間接の依存)に CVE-2026-126360(GHSA-mf5v-w3w3-f6cg。medium、CVSS 5.3。`traceparent` の解釈の ReDoS)。FastAPI は受けた要求のヘッダーを `propagate.extract` にかけるが、攻撃には値に改行が入る必要があり、HTTP の通信ではヘッダーの値に改行は入れられない(uvicorn の httptools も h11 も拒否することを確かめた)ので、このアプリで起こるとは考えにくい。**1.45.2(2026-10-29 公開)に上げ、`requirements.txt` に固定した**。この行は**間接の依存(fastapi 経由)で、GHSA-mf5v-w3w3-f6cg のため 1.45.2 以上に固定している。fastapi が使わなくなる・上の版で直るなど、不要になったら外す**。再確認で指摘なし
 
 ## 2026-11-04 JsBarcode の追加(AD-20)
 
